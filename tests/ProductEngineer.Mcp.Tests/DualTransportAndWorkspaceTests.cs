@@ -325,7 +325,8 @@ public sealed class DualTransportAndWorkspaceTests : IDisposable
         {
             CacheRootDir = _cacheRoot,
             ServerBaseDirectory = _serverBaseDir,
-            TimeoutSeconds = 30
+            TimeoutSeconds = 30,
+            SemgrepCommand = string.Empty
         };
         var transport = new TransportOptions { Mode = McpTransportMode.Http };
         var resolver = new WorkspaceResolver(options, transport, NullLogger<WorkspaceResolver>.Instance);
@@ -559,7 +560,8 @@ public sealed class DualTransportAndWorkspaceTests : IDisposable
         {
             CacheRootDir = _cacheRoot,
             ServerBaseDirectory = _serverBaseDir,
-            EnableDownstreamMcps = false
+            EnableDownstreamMcps = false,
+            SemgrepCommand = string.Empty
         };
         var transportOptions = new TransportOptions
         {

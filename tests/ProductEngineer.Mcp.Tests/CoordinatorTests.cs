@@ -279,6 +279,7 @@ public sealed class CoordinatorTests : IDisposable
         await InitTempGitRepoAsync(realCli, _repoDir);
 
         var options = CreateOptions();
+        options.SemgrepCommand = string.Empty;
         var downstream = new FakeDownstreamMcpManager();
         var tools = CreateTools(options, downstream, realCli);
         var expectedHash = WorkspaceResolver.ComputeWorkspaceHash(_repoDir);
