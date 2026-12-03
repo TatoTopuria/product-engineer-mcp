@@ -1,0 +1,9 @@
+id: csharp-raw-sql-interpolation
+language: csharp
+severity: error
+message: Potential SQL injection via string interpolation in raw SQL API; use parameterized queries instead.
+rule:
+  any:
+    - pattern: $CTX.ExecuteSqlRaw($"$$$SQL")
+    - pattern: $CTX.FromSqlRaw($"$$$SQL")
+    - pattern: new SqlCommand($"$$$SQL", $$$ARGS)

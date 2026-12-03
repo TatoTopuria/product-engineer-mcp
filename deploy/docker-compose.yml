@@ -1,0 +1,96 @@
+services:
+  product-engineer-mcp:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: product-engineer-mcp
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5150:5150"
+    environment:
+      - MCP_TRANSPORT=http
+      - MCP_HTTP_HOST=0.0.0.0
+      - MCP_HTTP_PORT=5150
+      - MCP_HTTP_PATH=/mcp
+      - MCP_AUTH_TOKEN=${MCP_AUTH_TOKEN:-}
+      - PRODUCT_AUDIT_CACHE_DIR=/cache
+      - ENABLE_RTK_COMPRESSION=${ENABLE_RTK_COMPRESSION:-true}
+      - ENABLE_DOWNSTREAM_MCPS=${ENABLE_DOWNSTREAM_MCPS:-true}
+      - BIFROST_GATEWAY_URL=${BIFROST_GATEWAY_URL:-}
+      - HEADROOM_PROXY_URL=${HEADROOM_PROXY_URL:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - PERPLEXITY_API_KEY=${PERPLEXITY_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+    volumes:
+      - pe_mcp_cache:/cache
+      # Optionally bind-mount your local codebases read-only/read-write when auditing from inside Docker:
+      # - ${HOME}/Work:/workspaces:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5150/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: product-engineer-redis
+    profiles: ["optimize"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  bifrost:
+    image: maximhq/bifrost:latest
+    container_name: product-engineer-bifrost
+    profiles: ["optimize"]
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - BIFROST_REDIS_URL=redis://redis:6379
+      - BIFROST_CONFIG_PATH=/app/config/bifrost.config.json
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+    volumes:
+      - ./bifrost.config.example.json:/app/config/bifrost.config.json:ro
+      - bifrost_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  headroom:
+    image: python:3.11-slim
+    container_name: product-engineer-headroom
+    profiles: ["optimize"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      - PORT=8787
+      - BIFROST_GATEWAY_URL=http://bifrost:8080
+    command: >
+      sh -c "pip install --no-cache-dir 'headroom-ai[all]' && headroom proxy --host 0.0.0.0 --port 8787"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health')\""]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pe_mcp_cache:
+  redis_data:
+  bifrost_data:

@@ -1,0 +1,38 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8080
+  },
+  "cache": {
+    "enabled": true,
+    "exact_match": true,
+    "semantic": {
+      "enabled": true,
+      "similarity_threshold": 0.95,
+      "ttl_seconds": 900,
+      "namespace_header": "BIFROST_CACHE_NAMESPACE"
+    }
+  },
+  "routing": {
+    "tiers": {
+      "fast": {
+        "purpose": "Diff formatting, JSON backlog parsing, complexity scoring",
+        "models": [
+          "anthropic/claude-haiku-4-5",
+          "openai/gpt-4o-mini"
+        ]
+      },
+      "frontier": {
+        "purpose": "BMAD product ideation, architecture review, PRD synthesis",
+        "models": [
+          "anthropic/claude-sonnet-4-5",
+          "openai/gpt-4.1"
+        ]
+      }
+    }
+  },
+  "governance": {
+    "monthly_budget_usd": 50.0,
+    "soft_alert_ratio": 0.8
+  }
+}

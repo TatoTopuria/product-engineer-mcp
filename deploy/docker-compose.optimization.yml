@@ -1,0 +1,59 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: product-engineer-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  bifrost:
+    image: maximhq/bifrost:latest
+    container_name: product-engineer-bifrost
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - BIFROST_REDIS_URL=redis://redis:6379
+      - BIFROST_CONFIG_PATH=/app/config/bifrost.config.json
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+    volumes:
+      - ./bifrost.config.example.json:/app/config/bifrost.config.json:ro
+      - bifrost_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  headroom:
+    image: python:3.11-slim
+    container_name: product-engineer-headroom
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      - PORT=8787
+      - BIFROST_GATEWAY_URL=http://bifrost:8080
+    command: >
+      sh -c "pip install --no-cache-dir 'headroom-ai[all]' && headroom proxy --host 0.0.0.0 --port 8787"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health')\""]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  redis_data:
+  bifrost_data:

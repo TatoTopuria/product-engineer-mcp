@@ -1,0 +1,19 @@
+[Unit]
+Description=ProductEngineer.Mcp Streamable HTTP Coordinator Daemon
+After=network.target
+
+[Service]
+Type=simple
+# Replace /ABSOLUTE/PATH/TO/publish/ProductEngineer.Mcp with your published binary path
+ExecStart=/ABSOLUTE/PATH/TO/publish/ProductEngineer.Mcp --transport http --host 127.0.0.1 --port 5150 --path /mcp
+Restart=on-failure
+RestartSec=5
+Environment=MCP_TRANSPORT=http
+Environment=MCP_HTTP_HOST=127.0.0.1
+Environment=MCP_HTTP_PORT=5150
+Environment=MCP_HTTP_PATH=/mcp
+# Optional user env file (~/.config/product-engineer-mcp/.env is also loaded automatically)
+EnvironmentFile=-%h/.config/product-engineer-mcp/.env
+
+[Install]
+WantedBy=default.target

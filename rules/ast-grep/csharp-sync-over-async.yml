@@ -1,0 +1,8 @@
+id: csharp-sync-over-async
+language: csharp
+severity: warning
+message: Synchronous blocking (.Result or .Wait()) on Task can cause thread-pool starvation or deadlocks.
+rule:
+  any:
+    - pattern: $TASK.Result
+    - pattern: $TASK.Wait($$$ARGS)

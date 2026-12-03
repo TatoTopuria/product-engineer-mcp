@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "squad_state": {
+      "command": "npx",
+      "args": ["-y", "@bradygaster/squad", "mcp"]
+    },
+    "product-engineer": {
+      "command": "/absolute/path/to/product-engineer-mcp/publish/ProductEngineer.Mcp",
+      "args": [],
+      "env": {
+        "TARGET_REPO_ROOT": ".",
+        "PRODUCT_AUDIT_DIR": ".product-audit",
+        "COORDINATOR_TIMEOUT_SECONDS": "120"
+      }
+    }
+  }
+}

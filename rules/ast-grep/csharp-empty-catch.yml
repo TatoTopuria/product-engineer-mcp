@@ -1,0 +1,7 @@
+id: csharp-empty-catch
+language: csharp
+severity: warning
+message: Empty C# catch block swallows exceptions silently without logging or rethrowing.
+rule:
+  pattern: |
+    catch ($ERR) { }

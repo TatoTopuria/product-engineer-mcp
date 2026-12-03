@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.product-engineer.mcp</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <!-- Replace /ABSOLUTE/PATH/TO/publish/ProductEngineer.Mcp with your published binary path -->
+    <string>/ABSOLUTE/PATH/TO/publish/ProductEngineer.Mcp</string>
+    <string>--transport</string>
+    <string>http</string>
+    <string>--host</string>
+    <string>127.0.0.1</string>
+    <string>--port</string>
+    <string>5150</string>
+    <string>--path</string>
+    <string>/mcp</string>
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>ENABLE_RTK_COMPRESSION</key>
+    <string>true</string>
+    <key>ENABLE_DOWNSTREAM_MCPS</key>
+    <string>true</string>
+    <!-- Optional: set MCP_AUTH_TOKEN or store keys in ~/.config/product-engineer-mcp/.env -->
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/product-engineer-mcp.stdout.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/tmp/product-engineer-mcp.stderr.log</string>
+</dict>
+</plist>

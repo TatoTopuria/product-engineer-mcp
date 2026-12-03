@@ -1,0 +1,74 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.tatotopuria/product-engineer-mcp",
+  "description": "Dual-transport (stdio + Streamable HTTP) Product Engineering Coordinator MCP Server with Git-SHA caching, RTK compression, tiered code intelligence, deterministic pre-auditors, and zero target-repository footprint.",
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "nuget",
+      "registryBaseUrl": "https://api.nuget.org",
+      "identifier": "ProductEngineer.Mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [],
+      "environmentVariables": [
+        {
+          "name": "MCP_TRANSPORT",
+          "description": "Transport mode: stdio (default) or http.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "TARGET_REPO_ROOT",
+          "description": "Optional fallback target repository root path when MCP roots/list or repoPath parameter are not supplied.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "PRODUCT_AUDIT_CACHE_DIR",
+          "description": "External cache root directory for .state.json and generated artifacts (default: ~/.cache/product-engineer-mcp on macOS/Linux, %LOCALAPPDATA%\\product-engineer-mcp on Windows).",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "MCP_AUTH_TOKEN",
+          "description": "Optional Bearer token required on the HTTP /mcp endpoint when running in http transport mode.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "ENABLE_RTK_COMPRESSION",
+          "description": "Enable transparent RTK CLI token compression (default: true).",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "ENABLE_DOWNSTREAM_MCPS",
+          "description": "Enable internal downstream MCP orchestration (default: true).",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "BIFROST_GATEWAY_URL",
+          "description": "Optional Bifrost AI Gateway base URL routed to downstream processes.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "ANTHROPIC_API_KEY",
+          "description": "Optional Anthropic API key forwarded to downstream AI tools.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "OPENAI_API_KEY",
+          "description": "Optional OpenAI API key forwarded to downstream AI tools.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

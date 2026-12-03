@@ -1,0 +1,38 @@
+# .NET build, test, publish & NuGet tool packaging outputs
+bin/
+obj/
+publish/
+artifacts/
+*.nupkg
+*.snupkg
+TestResults/
+coverage/
+*.trx
+
+# Environment & secret files
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local audit, cache & downstream tool directories
+.product-audit/
+.cache/
+.local/
+.serena/cache/
+
+# IDE & editor files
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.swp
+*~
+
+# OS & log files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
